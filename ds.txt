@@ -1,0 +1,164 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define NUM_LENGTH 20
+
+typedef struct Car {
+    char number[NUM_LENGTH];
+    struct Car *next;
+} Car;
+
+typedef struct {
+    Car *top;
+    int count;
+} Stack;
+
+void initializeStack(Stack *stack) {
+    stack->top = NULL;
+    stack->count = 0;
+}
+
+int isEmpty(Stack *stack) {
+    return stack->top == NULL;
+}
+
+Car* createCar() {
+    Car *newCar = (Car*)malloc(sizeof(Car));
+
+    if (newCar == NULL) {
+        printf("Memory allocation failed.\n");
+        return NULL;
+    }
+
+    printf("Enter car number: ");
+    scanf("%s", newCar->number);
+
+    newCar->next = NULL;
+    return newCar;
+}
+
+void parkCar(Stack *stack) {
+    Car *newCar = createCar();
+
+    if (newCar == NULL) return;
+
+    newCar->next = stack->top;
+    stack->top = newCar;
+    stack->count++;
+
+    printf("\nCar parked successfully.\n");
+}
+
+void removeCar(Stack *stack) {
+    if (isEmpty(stack)) {
+        printf("\nNo cars in parking.\n");
+        return;
+    }
+
+    Car *temp = stack->top;
+    stack->top = stack->top->next;
+
+    printf("\nCar removed: %s\n", temp->number);
+
+    free(temp);
+    stack->count--;
+}
+
+void displayCars(Stack *stack) {
+    if (isEmpty(stack)) {
+        printf("\nNo cars in parking.\n");
+        return;
+    }
+
+    Car *current = stack->top;
+
+    printf("\nCars in Parking (Top to Bottom):\n");
+
+    while (current != NULL) {
+        printf("%s\n", current->number);
+        current = current->next;
+    }
+
+    printf("Total Cars: %d\n", stack->count);
+}
+
+void searchCar(Stack *stack) {
+    if (isEmpty(stack)) {
+        printf("\nNo cars in parking.\n");
+        return;
+    }
+
+    char num[NUM_LENGTH];
+    printf("Enter car number to search: ");
+    scanf("%s", num);
+
+    Car *current = stack->top;
+
+    while (current != NULL) {
+        if (strcmp(current->number, num) == 0) {
+            printf("\nCar Found: %s\n", current->number);
+            return;
+        }
+        current = current->next;
+    }
+
+    printf("\nCar not found.\n");
+}
+
+void showTopCar(Stack *stack) {
+    if (isEmpty(stack)) {
+        printf("\nNo cars in parking.\n");
+        return;
+    }
+
+    printf("\nLast Parked Car: %s\n", stack->top->number);
+}
+
+int main() {
+    Stack parking;
+    int choice;
+
+    initializeStack(&parking);
+
+    do {
+        printf("\n===== Car Parking Management System =====\n");
+        printf("1. Park Car\n");
+        printf("2. Remove Car\n");
+        printf("3. Display All Cars\n");
+        printf("4. Search Car\n");
+        printf("5. Show Last Parked Car\n");
+        printf("6. Show Total Cars\n");
+        printf("0. Exit\n");
+        printf("Enter choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1:
+                parkCar(&parking);
+                break;
+            case 2:
+                removeCar(&parking);
+                break;
+            case 3:
+                displayCars(&parking);
+                break;
+            case 4:
+                searchCar(&parking);
+                break;
+            case 5:
+                showTopCar(&parking);
+                break;
+            case 6:
+                printf("Total Cars: %d\n", parking.count);
+                break;
+            case 0:
+                printf("Exiting...\n");
+                break;
+            default:
+                printf("Invalid choice.\n");
+        }
+    } while (choice != 0);
+
+    return 0;
+}
